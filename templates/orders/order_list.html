@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}My Orders - Bihar Bazzar{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+<div class="container">
+    <div class="section-heading" data-animate="left">
+        <div>
+            <span class="eyebrow text-dark bg-white">Order Timeline</span>
+            <h2><i class="fas fa-box me-2"></i>My Orders</h2>
+            <p>Track every Bihar Bazzar order with clearer status markers and cleaner summaries.</p>
+        </div>
+    </div>
+    {% if orders %}
+    <div class="card" data-animate="up">
+        <div class="card-body p-0">
+            {% for order in orders %}
+            <div class="p-4 border-bottom">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+                    <div>
+                        <h6 class="fw-bold mb-1">Order #{{ order.id }}</h6>
+                        <small class="text-muted">Placed on {{ order.created_at|date:"M d, Y" }}</small><br>
+                        <small class="text-muted">{{ order.items.count }} item(s) · ₹{{ order.total_amount }}</small>
+                    </div>
+                    <div class="text-end">
+                        {% if order.status == 'pending' %}<span class="order-status-badge pending">Pending</span>
+                        {% elif order.status == 'processing' %}<span class="order-status-badge processing">Processing</span>
+                        {% elif order.status == 'shipped' %}<span class="order-status-badge shipped">Shipped</span>
+                        {% elif order.status == 'delivered' %}<span class="order-status-badge delivered">Delivered</span>
+                        {% elif order.status == 'cancelled' %}<span class="order-status-badge cancelled">Cancelled</span>
+                        {% endif %}
+                        <br>
+                        <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-sm btn-outline-primary mt-2">View Details</a>
+                    </div>
+                </div>
+                <div class="mt-3 d-flex gap-2 flex-wrap">
+                    {% for item in order.items.all|slice:":3" %}
+                    <span class="badge bg-light text-dark border">{{ item.product_name }} ×{{ item.quantity }}</span>
+                    {% endfor %}
+                    {% if order.items.count > 3 %}<span class="badge bg-light text-muted border">+{{ order.items.count|add:"-3" }} more</span>{% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="surface-card text-center py-5" data-animate="zoom">
+        <i class="fas fa-box-open fa-5x text-muted mb-4"></i>
+        <h4>No orders yet</h4>
+        <p class="text-muted">Start shopping to see your orders here.</p>
+        <a href="{% url 'store:product_list' %}" class="btn btn-primary">Shop Now</a>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% block title %}Bihar Bazzar - Home{% endblock %}
+
+{% block extra_css %}
+<style>
+.category-card { text-align: center; padding: 1.7rem 1rem; cursor: pointer; height: 100%; }
+.category-card i { font-size: 2rem; color: var(--brand-deep); margin-bottom: 1rem; }
+.home-strip { margin-top: -2rem; position: relative; z-index: 2; }
+.home-strip .surface-card { border-radius: 28px 40px 28px 40px; }
+.hero-panel {
+    color: var(--text);
+    background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(226, 149, 47, 0.14), transparent 24%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(249, 245, 238, 0.94));
+    border: 1px solid rgba(35, 42, 56, 0.08);
+    box-shadow: 0 20px 50px rgba(20, 27, 39, 0.08);
+}
+.hero-panel::before,
+.hero-panel::after { display: none; }
+.hero-panel .surface-card {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.88);
+}
+.hero-panel .hero-kicker {
+    background: rgba(15, 118, 110, 0.08);
+    color: var(--brand);
+}
+.hero-panel h1 {
+    font-size: clamp(2.2rem, 4vw, 3.4rem);
+    line-height: 1.05;
+    max-width: 12ch;
+}
+.hero-panel p {
+    color: var(--muted);
+    max-width: 34rem;
+    font-size: 1rem;
+}
+.hero-stats {
+    grid-template-columns: repeat(3, minmax(110px, 1fr));
+    margin-top: 1.4rem;
+}
+.hero-stats .stat-chip {
+    border: 1px solid rgba(35, 42, 56, 0.08);
+    background: rgba(255, 255, 255, 0.75);
+}
+.hero-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--muted);
+    margin-top: 1rem;
+    font-size: 0.95rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-shell">
+<section class="container">
+    <div class="hero-panel" data-animate="zoom">
+        <span class="hero-kicker"><i class="fas fa-sparkles"></i> Bihar Bazzar</span>
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <h1>Simple shopping for everyday picks.</h1>
+                <p>Discover local favorites, daily essentials, and fresh deals in one clean place.</p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'store:product_list' %}" class="btn btn-primary btn-lg px-4">
+                        <i class="fas fa-bag-shopping me-2"></i>Explore Collection
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'accounts:register' %}" class="btn btn-outline-primary btn-lg px-4">
+                        <i class="fas fa-user-plus me-2"></i>Create Account
+                    </a>
+                    {% endif %}
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-chip">
+                        <strong>{{ latest_products|length }}+</strong>
+                        <span>fresh arrivals</span>
+                    </div>
+                    <div class="stat-chip">
+                        <strong>{{ categories|length }}+</strong>
+                        <span>smart categories</span>
+                    </div>
+                    <div class="stat-chip">
+                        <strong>24/7</strong>
+                        <span>support</span>
+                    </div>
+                </div>
+                <div class="hero-note">
+                    <i class="fas fa-circle-check" style="color: var(--brand);"></i>
+                    Fast checkout and easy browsing.
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="surface-card surface-card-strong p-4 text-dark" data-animate="left">
+                    <span class="mini-kicker">Why choose us</span>
+                    <h3 class="mt-2 mb-3">Clean, quick, and reliable.</h3>
+                    <div class="pill-row">
+                        <div class="feature-pill"><i class="fas fa-truck-fast"></i><span>Quick delivery</span></div>
+                        <div class="feature-pill"><i class="fas fa-shield-heart"></i><span>Secure payments</span></div>
+                        <div class="feature-pill"><i class="fas fa-tags"></i><span>Good prices</span></div>
+                        <div class="feature-pill"><i class="fas fa-rotate-left"></i><span>Easy returns</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container home-strip">
+    <div class="surface-card p-4" data-animate="up">
+        <div class="info-grid">
+            <div class="info-card">
+                <i class="fas fa-store"></i>
+                <h5>Modular storefront</h5>
+                <p class="mb-0 text-muted">Reusable product, category, and action modules keep the UI polished across every page.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-bolt"></i>
+                <h5>Motion that guides</h5>
+                <p class="mb-0 text-muted">Subtle reveal animations help the layout feel dynamic without getting in the shopper’s way.</p>
+            </div>
+            <div class="info-card">
+                <i class="fas fa-medal"></i>
+                <h5>Built to convert</h5>
+                <p class="mb-0 text-muted">High-contrast actions, clear pricing, and lightweight sections make buying friction-free.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if categories %}
+<section class="container py-5">
+    <div class="container">
+        <div class="section-heading" data-animate="right">
+            <div>
+                <span class="eyebrow text-dark bg-white">Category Capsules</span>
+                <h2>Browse Bihar Bazzar by vibe, need, or category.</h2>
+                <p>Every category gets a crisp modular card so shoppers can jump in fast.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'store:product_list' %}?category={{ category.slug }}" class="text-decoration-none text-dark">
+                    <div class="card category-card product-card" data-animate="up">
+                        <i class="fas fa-tag"></i>
+                        <h5>{{ category.name }}</h5>
+                        <small class="text-muted">{{ category.products.count }} items</small>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if featured_products %}
+<section class="container py-4">
+    <div class="container">
+        <div class="section-heading" data-animate="left">
+            <div>
+                <span class="eyebrow text-dark bg-white">Editor Picks</span>
+                <h2>Featured products that lead the Bihar Bazzar story.</h2>
+                <p>Stronger hierarchy, cleaner cards, and premium actions make each product block feel intentional.</p>
+            </div>
+        </div>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card h-100" data-animate="up">
+                    <a href="{% url 'store:product_detail' product.slug %}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="product-img d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="product-content">
+                        <div class="product-meta">
+                            <small>{{ product.category.name }}</small>
+                            <span class="discount-badge">Featured</span>
+                        </div>
+                        <h6 class="card-title fw-bold mt-1 product-title">
+                            <a href="{% url 'store:product_detail' product.slug %}" class="text-dark text-decoration-none">{{ product.name }}</a>
+                        </h6>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="price">₹{{ product.final_price }}</span>
+                                {% if product.discount_price %}
+                                <span class="old-price">₹{{ product.price }}</span>
+                                <span class="discount-badge">{{ product.discount_percent }}% off</span>
+                                {% endif %}
+                            </div>
+                            {% if product.in_stock %}
+                            <form action="{% url 'cart:add' product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button class="btn btn-primary btn-sm w-100">
+                                    <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="container py-5">
+    <div class="container">
+        <div class="section-heading" data-animate="right">
+            <div>
+                <span class="eyebrow text-dark bg-white">Fresh Drops</span>
+                <h2>Latest arrivals with faster scanability and cleaner conversion flow.</h2>
+                <p>New cards, tighter spacing, and visual rhythm make discovery feel much more premium.</p>
+            </div>
+            <a href="{% url 'store:product_list' %}" class="btn btn-outline-primary">See Full Catalog</a>
+        </div>
+        <div class="row g-4">
+            {% for product in latest_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card product-card h-100" data-animate="up">
+                    <a href="{% url 'store:product_detail' product.slug %}">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" class="product-img" alt="{{ product.name }}">
+                        {% else %}
+                        <div class="product-img d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                    </a>
+                    <div class="product-content">
+                        <small class="text-muted">{{ product.category.name }}</small>
+                        <h6 class="card-title fw-bold mt-1 product-title">
+                            <a href="{% url 'store:product_detail' product.slug %}" class="text-dark text-decoration-none">{{ product.name }}</a>
+                        </h6>
+                        <div class="mt-auto">
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="price">₹{{ product.final_price }}</span>
+                                {% if product.discount_price %}
+                                <span class="old-price">₹{{ product.price }}</span>
+                                <span class="discount-badge">{{ product.discount_percent }}% off</span>
+                                {% endif %}
+                            </div>
+                            {% if product.in_stock %}
+                            <form action="{% url 'cart:add' product.id %}" method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="quantity" value="1">
+                                <button class="btn btn-primary btn-sm w-100">
+                                    <i class="fas fa-cart-plus me-1"></i>Add to Cart
+                                </button>
+                            </form>
+                            {% else %}
+                            <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <a href="{% url 'store:product_list' %}" class="btn btn-outline-primary btn-lg px-5">
+                View All Products <i class="fas fa-arrow-right ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-3">
+    <div class="container">
+        <div class="surface-card p-4">
+        <div class="section-heading" data-animate="left">
+            <div>
+                <span class="eyebrow text-dark bg-white">Confidence Layer</span>
+                <h2>Service promises presented as polished, modular trust blocks.</h2>
+            </div>
+        </div>
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <i class="fas fa-truck fa-2x mb-3" style="color: var(--brand);"></i>
+                <h6 class="fw-bold">Free Delivery</h6>
+                <small class="text-muted">On orders above ₹500</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="fas fa-undo fa-2x mb-3" style="color: var(--brand);"></i>
+                <h6 class="fw-bold">Easy Returns</h6>
+                <small class="text-muted">30-day return policy</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="fas fa-shield-alt fa-2x mb-3" style="color: var(--brand);"></i>
+                <h6 class="fw-bold">Secure Payment</h6>
+                <small class="text-muted">100% safe checkout</small>
+            </div>
+            <div class="col-6 col-md-3">
+                <i class="fas fa-headset fa-2x mb-3" style="color: var(--brand);"></i>
+                <h6 class="fw-bold">24/7 Support</h6>
+                <small class="text-muted">Always here to help</small>
+            </div>
+        </div>
+        </div>
+    </div>
+</section>
+</div>
+{% endblock %}
